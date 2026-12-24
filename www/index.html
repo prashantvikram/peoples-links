@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>People Links</title>
+<meta name="claude:search" content="A quick-add scratchpad for saving people and their links. Type a name or paste a URL, pick which domain and path tags to keep, and export the session as a JSON file.">
+<style>
+:root{--bg:#f5f6f8;--card:#fff;--fg:#17191d;--mute:#666d78;--line:#d9dde3;--acc:#2456d6;--on:#fff}
+@media (prefers-color-scheme:dark){:root{--bg:#111317;--card:#1a1d23;--fg:#e8eaee;--mute:#9aa2ae;--line:#30353e;--acc:#7ea2ff;--on:#0d1017}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.45 system-ui,sans-serif}
+main{max-width:640px;margin:0 auto;padding:20px 16px 60px}
+h1{font-size:20px;margin:0 0 4px}h2{font-size:15px;margin:0}
+p{margin:0;color:var(--mute);font-size:14px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px;margin-top:14px;display:grid;gap:10px}
+input,textarea,button{font:inherit;color:inherit}
+input,textarea{width:100%;background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:11px}
+button{min-height:44px;padding:8px 14px;border-radius:8px;border:1px solid var(--line);background:var(--card);cursor:pointer}
+button.main{background:var(--acc);border-color:var(--acc);color:var(--on);font-weight:600}
+.chips,.row{display:flex;flex-wrap:wrap;gap:8px}
+.chips:empty,[hidden]{display:none!important}
+#more{display:grid;gap:10px}
+#found,.thumbs{display:flex;gap:8px;overflow-x:auto}
+#found button{flex:none;padding:2px;border-width:3px}#found button[aria-pressed=true]{border-color:var(--acc)}
+#found img{display:block;width:96px;height:96px;object-fit:cover}.thumbs img{width:48px;height:48px;object-fit:cover;border-radius:6px}
+#graph{height:65vh;border:1px solid var(--line);border-radius:8px}
+body{padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom)}
+select{font:inherit;color:inherit;background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:10px}
+.add{color:var(--mute);border-style:dashed}
+.combo{position:relative}.combo:has(>#tags[hidden]){display:none}
+#drop{position:absolute;z-index:5;top:calc(100% + 4px);left:0;right:0;max-height:230px;overflow-y:auto;background:var(--card);border:1px solid var(--line);border-radius:8px;box-shadow:0 8px 24px #0004;display:grid}
+#drop button{border:0;border-radius:0;text-align:left;overflow-wrap:anywhere}
+.item.sub{border-top:0;padding-left:14px}
+.chip{border-radius:99px;overflow-wrap:anywhere}
+.chip[aria-pressed=true]{border-color:var(--acc);color:var(--acc)}
+.chip[aria-pressed=false]{color:var(--mute);text-decoration:line-through}
+.item{display:flex;gap:8px;align-items:center;border-top:1px solid var(--line);padding-top:8px}
+.item div{flex:1;min-width:0;overflow-wrap:anywhere}
+a{color:var(--acc)}
+</style>
+</head>
+<body>
+<main>
+<h1>People Links</h1>
+<p>Everything stays on this device. Export a backup now and then.</p>
+
+<form class="card" id="add" autocomplete="off">
+  <input id="url" placeholder="Type a name or paste a URL" aria-label="Name or URL">
+  <div id="more" hidden>
+    <div class="chips" id="chips" aria-label="Link tags, tap to include or exclude"></div>
+    <input id="person" placeholder="Person (optional)" aria-label="Person, optional">
+    <div class="chips" id="people"></div>
+    <div class="row">
+      <button type="button" class="add" data-for="tags">+ Tag</button>
+      <button type="button" class="add" data-for="imgs">+ Image</button>
+    </div>
+    <div class="combo"><input id="tags" placeholder="Tags, comma separated" aria-label="Tags" hidden>
+    <div id="drop" aria-label="Saved tags" hidden></div></div>
+    <textarea id="imgs" rows="2" placeholder="Image URLs, one per line" aria-label="Image URLs" hidden></textarea>
+    <div id="found"></div>
+    <label class="row">From gallery <input id="pick" type="file" accept="image/*" multiple></label>
+    <button class="main">Save</button>
+  </div>
+  <p id="msg" role="status"></p>
+</form>
+
+<section class="card" id="session" hidden>
+  <h2 id="count"></h2>
+  <input id="q" type="search" placeholder="Search name, URL or tag" aria-label="Search">
+  <div class="row">
+    <label>Group by <select id="group"><option value="person">Person</option><option value="domain">Domain</option><option value="tag">Tag</option></select></label>
+    <button type="button" id="view">Graph</button>
+  </div>
+  <div class="chips" id="domains"></div>
+  <div class="chips" id="tagfilter"></div>
+  <div id="list"></div>
+  <div id="graph" hidden></div>
+  <div class="row"><button type="button" id="clear">Delete everything</button></div>
+</section>
+<section class="card">
+  <div class="row"><button type="button" id="export">Export backup</button>
+  <label class="row">Import <input id="file" type="file" accept=".json,application/json"></label></div>
+  <div id="preview"></div>
+  <p id="out" role="status"></p>
+</section>
+</main>
+<script src="cytoscape.min.js"></script>
+<script src="core.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
