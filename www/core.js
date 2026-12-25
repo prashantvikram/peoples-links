@@ -116,7 +116,7 @@ $('add').addEventListener('submit', e => {
   const d = state.data;
   let person = name && d.people.find(x => x.name.toLowerCase() === name.toLowerCase());
   const existed = !!person;
-  if (name && !person) d.people.push(person = {id: uid(), name, tags: [], images: []});
+  if (name && !person) d.people.push(person = {id: uid(), name, tags: [], images: [], added: Date.now()});
   if (person && !p) person.tags = uniq([...person.tags, ...csv($('tags').value)]);
   if (person && !person.tags.length) person.tags = [person.name];
   const images = uniq($('imgs').value.split('\n')).filter(s => /^(https?|local):/i.test(s));
@@ -125,7 +125,7 @@ $('add').addEventListener('submit', e => {
     const tags = uniq([...chips.filter(c => c.on).map(c => c.tag), ...csv($('tags').value)]);
     let link = d.links.find(l => l.url === p.url);
     merged = !!link;
-    if (!link) d.links.push(link = {url: p.url, personIds: [], tags: [], images: []});
+    if (!link) d.links.push(link = {url: p.url, personIds: [], tags: [], images: [], added: Date.now()});
     link.tags = uniq([...link.tags, ...tags]);
     link.images = [...new Set([...link.images, ...images])];
     if (person) link.personIds = [...new Set([...link.personIds, person.id])];
